@@ -176,6 +176,21 @@
     box-shadow: 0 0 14px rgba(139, 92, 246, 0.28) !important;
     border-radius: 10px !important;
 }
+@media (max-width: 768px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .page-header, .page-header-actions, .calendar-toolbar {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+    .emails-grid, .dashboard-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .col-span-5, .col-span-6, .col-span-7, .col-span-12 {
+        grid-column: span 1 / span 1 !important;
+    }
+}
 [data-theme="light"] input,
 [data-theme="light"] select,
 [data-theme="light"] textarea {
