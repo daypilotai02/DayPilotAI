@@ -822,6 +822,24 @@ def welcome():
     return render_template("welcome.html")
 
 
+@app.route("/privacy")
+def privacy_policy():
+    return (
+        "<h1>DayPilot AI — Privacy Policy</h1>"
+        "<p>DayPilot AI only accesses your Google Calendar and Gmail data when you explicitly authorize it via Google OAuth 2.0. "
+        "Your data is used solely to display your schedule, summarize your emails, and manage your personal tasks.</p>"
+    )
+
+
+@app.route("/terms")
+def terms_of_service():
+    return (
+        "<h1>DayPilot AI — Terms of Service</h1>"
+        "<p>By using DayPilot AI, you agree to use the personal productivity assistant responsibly. "
+        "All AI-suggested actions require your explicit approval before modifying your tasks or calendar.</p>"
+    )
+
+
 @app.route("/get-started")
 def get_started():
     if session.get("user"):
