@@ -704,8 +704,9 @@ def chat_message():
 
 @app.route("/api/assistant/history", methods=["GET"])
 def api_chat_history():
+    uid = (session.get("user") or {}).get("id", 0)
     return jsonify({
-        "history": get_chat_history(Config.DATABASE_PATH),
+        "history": get_chat_history(Config.DATABASE_PATH, user_id=uid),
         "can_restore": has_archived_chat_history(Config.DATABASE_PATH),
     })
 
@@ -721,8 +722,9 @@ def api_clear_chat_history():
 
 @app.route("/api/assistant/history/restore", methods=["POST"])
 def api_restore_chat_history():
+    uid = (session.get("user") or {}).get("id", 0)
     history = restore_chat_history(Config.DATABASE_PATH)
-    return jsonify({"history": history, "can_restore": False})
+    return jsonify({"history": get_chat_history(Config.DATABASE_PATH, user_id=uid), "can_restore": False})
 
 
 @app.route("/api/assistant/actions", methods=["GET"])

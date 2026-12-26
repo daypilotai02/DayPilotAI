@@ -556,34 +556,36 @@ def _ensure_chat_archive_column(conn: sqlite3.Connection) -> None:
         conn.commit()
 
 
-def get_chat_history(database_path: str, limit: int = 50) -> list[dict]:
-    """Return recent active chat messages ordered oldest-first."""
+def get_chat_history(database_path: str, limit: int = 50, user_id: int = 0) -> list[dict]:
+    """Return recent active chat messages ordered oldest-first for a user."""
     conn = get_db_connection(database_path)
     try:
         _ensure_chat_archive_column(conn)
+        _ensure_user_id_column(conn, "chat_messages")
         rows = conn.execute(
             """
             SELECT id, role, content, created_at
             FROM chat_messages
-            WHERE is_archived = 0
+            WHERE is_archived = 0 AND user_id = ?
             ORDER BY id DESC
             LIMIT ?
             """,
-            (limit,),
+            (user_id, limit),
         ).fetchall()
         return [dict(r) for r in reversed(rows)]
     finally:
         conn.close()
 
 
-def add_chat_message(database_path: str, role: str, content: str) -> dict:
-    """Persist a chat message ('user' or 'assistant')."""
+def add_chat_message(database_path: str, role: str, content: str, user_id: int = 0) -> dict:
+    """Persist a chat message ('user' or 'assistant') for a user."""
     conn = get_db_connection(database_path)
     try:
         _ensure_chat_archive_column(conn)
+        _ensure_user_id_column(conn, "chat_messages")
         cursor = conn.execute(
-            "INSERT INTO chat_messages (role, content, is_archived) VALUES (?, ?, 0)",
-            (role, content),
+            "INSERT INTO chat_messages (role, content, is_archived, user_id) VALUES (?, ?, 0, ?)",
+            (role, content, user_id),
         )
         conn.commit()
         row = conn.execute(
