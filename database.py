@@ -21,6 +21,18 @@ except ImportError:
     RealDictCursor = None
 
 
+class _PgCursorWrapper:
+    def __init__(self, cur, lastrowid=None):
+        self._cur = cur
+        self.lastrowid = lastrowid
+
+    def __getattr__(self, name):
+        return getattr(self._cur, name)
+
+    def __iter__(self):
+        return iter(self._cur)
+
+
 class _PgConnWrapper:
     """Thin wrapper around psycopg2 connection to accept SQLite-style '?' placeholders."""
 
@@ -45,10 +57,11 @@ class _PgConnWrapper:
             pg_sql = pg_sql.rstrip().rstrip(";") + " RETURNING id"
         cur = self._conn.cursor(cursor_factory=RealDictCursor)
         cur.execute(pg_sql, params)
+        lastrowid = None
         if cur.description and pg_sql.strip().upper().startswith("INSERT "):
             row = cur.fetchone()
-            cur.lastrowid = row["id"] if row else None
-        return cur
+            lastrowid = row["id"] if row else None
+        return _PgCursorWrapper(cur, lastrowid=lastrowid)
 
     def commit(self):
         self._conn.commit()
