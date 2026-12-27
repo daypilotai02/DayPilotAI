@@ -53,12 +53,14 @@ class _PgConnWrapper:
                 (tbl,),
             )
             return cur
-        if pg_sql.strip().upper().startswith("INSERT ") and "RETURNING" not in pg_sql.upper():
+        is_insert = pg_sql.strip().upper().startswith("INSERT ")
+        has_id = "user_settings" not in pg_sql.lower()
+        if is_insert and has_id and "RETURNING" not in pg_sql.upper():
             pg_sql = pg_sql.rstrip().rstrip(";") + " RETURNING id"
         cur = self._conn.cursor(cursor_factory=RealDictCursor)
         cur.execute(pg_sql, params)
         lastrowid = None
-        if cur.description and pg_sql.strip().upper().startswith("INSERT "):
+        if cur.description and is_insert and has_id:
             row = cur.fetchone()
             lastrowid = row["id"] if row else None
         return _PgCursorWrapper(cur, lastrowid=lastrowid)
