@@ -187,6 +187,15 @@
         flex-wrap: wrap !important;
         gap: 8px !important;
     }
+    .btn {
+        padding: 8px 12px !important;
+        font-size: 13px !important;
+        white-space: nowrap !important;
+    }
+    .page-header-actions .btn {
+        flex: 1 1 auto !important;
+        justify-content: center !important;
+    }
     .emails-grid, .dashboard-grid {
         grid-template-columns: 1fr !important;
     }
