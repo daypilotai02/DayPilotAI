@@ -28,7 +28,11 @@ class _PgConnWrapper:
         self._conn = pg_conn
 
     def execute(self, sql: str, params=()):
-        pg_sql = sql.replace("?", "%s").replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
+        pg_sql = (
+            sql.replace("?", "%s")
+            .replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
+            .replace("DATETIME", "TIMESTAMP")
+        )
         if "PRAGMA table_info(" in pg_sql:
             tbl = pg_sql.split("PRAGMA table_info(")[1].split(")")[0]
             cur = self._conn.cursor(cursor_factory=RealDictCursor)
