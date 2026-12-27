@@ -36,6 +36,29 @@ document.addEventListener("DOMContentLoaded", () => {
             if (dict[txt]) el.textContent = dict[txt];
         });
     }
+
+    if ("Notification" in window) {
+        const notifyUser = async () => {
+            if (Notification.permission === "default") {
+                await Notification.requestPermission();
+            }
+            if (Notification.permission !== "granted" || sessionStorage.getItem("daypilot_notified")) return;
+            sessionStorage.setItem("daypilot_notified", "1");
+            const hr = new Date().getHours();
+            const greet = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+            const now = new Date();
+            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+            let msg = `${greet}!`;
+            try {
+                const [eR, tR] = await Promise.all([fetch("/api/events"), fetch("/api/tasks")]);
+                const eCount = eR.ok ? ((await eR.json()).events || []).filter((e) => e.event_date === todayStr).length : 0;
+                const tCount = tR.ok ? ((await tR.json()).tasks || []).filter((t) => t.deadline === todayStr && t.status !== "completed").length : 0;
+                msg = `${greet}! Today: ${eCount} event(s) and ${tCount} deadline(s).`;
+            } catch {}
+            new Notification("DayPilot AI", { body: msg });
+        };
+        notifyUser();
+    }
     initLiveDate();
     initMobileSidebar();
 });
