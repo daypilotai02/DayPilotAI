@@ -738,8 +738,10 @@ def create_user(database_path: str, name: str, email: str, password_hash: str) -
             (cursor.lastrowid,),
         ).fetchone()
         return dict(row)
-    except sqlite3.IntegrityError:
-        raise ValueError("An account with this email already exists.")
+    except Exception as exc:
+        if "unique" in str(exc).lower() or "integrity" in type(exc).__name__.lower():
+            raise ValueError("An account with this email already exists.")
+        raise
     finally:
         conn.close()
 
