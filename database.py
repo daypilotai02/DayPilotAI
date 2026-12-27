@@ -154,7 +154,7 @@ def init_db(database_path: str) -> None:
             """
         )
         # Safe migration for existing users table
-        cols = [r[1] for r in conn.execute("PRAGMA table_info(users)").fetchall()]
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()]
         if "phone" not in cols:
             conn.execute("ALTER TABLE users ADD COLUMN phone TEXT DEFAULT ''")
 
