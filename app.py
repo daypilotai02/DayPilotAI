@@ -907,6 +907,26 @@ def api_send_otp():
                     <p style="margin:0;font-size:12px;color:#64748b;">This code expires in 5 minutes. If you didn't request this, you can safely ignore this email.</p>
                 </div>"""
 
+    brevo_key = os.environ.get("BREVO_API_KEY", "")
+    if brevo_key:
+        try:
+            sender_email = os.environ.get("BREVO_FROM", os.environ.get("SMTP_USER", "noreply@daypilot.ai"))
+            r = http_requests.post(
+                "https://api.brevo.com/v3/smtp/email",
+                headers={"api-key": brevo_key, "Content-Type": "application/json"},
+                json={
+                    "sender": {"name": "DayPilot AI", "email": sender_email},
+                    "to": [{"email": email}],
+                    "subject": "DayPilot AI — Email Verification OTP",
+                    "htmlContent": html_body,
+                },
+                timeout=10,
+            )
+            if r.ok:
+                return jsonify({"sent": True, "message": "OTP sent to your email."})
+        except Exception:
+            pass
+
     resend_key = os.environ.get("RESEND_API_KEY", "")
     if resend_key:
         try:
