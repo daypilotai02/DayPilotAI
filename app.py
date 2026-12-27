@@ -990,12 +990,6 @@ def register():
             return render_template("register.html", error="Password must be at least 6 characters."), 400
         try:
             user = create_user(Config.DATABASE_PATH, name, email, generate_password_hash(password))
-            for title, prio in [
-                ("Connect your Google Calendar & Gmail", "high"),
-                ("Add your top priority task for today", "medium"),
-                ("Try asking DayPilot AI to plan your day", "low"),
-            ]:
-                create_task(Config.DATABASE_PATH, title=title, priority=prio, user_id=user["id"])
             session.pop("google_token", None)
             session["user"] = {"id": user["id"], "name": user["name"], "email": user["email"]}
             return redirect(url_for("home"))
