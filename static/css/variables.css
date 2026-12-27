@@ -203,6 +203,21 @@
     .col-span-5, .col-span-6, .col-span-7, .col-span-12 {
         grid-column: span 1 / span 1 !important;
     }
+    .calendar-nav-group, .segmented-control {
+        width: 100% !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+    .calendar-period-title {
+        font-size: 1rem !important;
+        width: 100% !important;
+    }
+    .week-grid-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+    }
 }
 [data-theme="light"] input,
 [data-theme="light"] select,
