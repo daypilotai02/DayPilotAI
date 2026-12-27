@@ -7,10 +7,50 @@ local database tables, and implements CRUD helpers for locally stored tasks.
 
 from datetime import datetime
 import json
+import os
 import sqlite3
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
+
+try:
+    import psycopg2
+    from psycopg2.extras import RealDictCursor
+except ImportError:
+    psycopg2 = None
+    RealDictCursor = None
+
+
+class _PgConnWrapper:
+    """Thin wrapper around psycopg2 connection to accept SQLite-style '?' placeholders."""
+
+    def __init__(self, pg_conn):
+        self._conn = pg_conn
+
+    def execute(self, sql: str, params=()):
+        pg_sql = sql.replace("?", "%s").replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
+        if "PRAGMA table_info(" in pg_sql:
+            tbl = pg_sql.split("PRAGMA table_info(")[1].split(")")[0]
+            cur = self._conn.cursor(cursor_factory=RealDictCursor)
+            cur.execute(
+                "SELECT column_name AS name FROM information_schema.columns WHERE table_name = %s",
+                (tbl,),
+            )
+            return cur
+        if pg_sql.strip().upper().startswith("INSERT ") and "RETURNING" not in pg_sql.upper():
+            pg_sql = pg_sql.rstrip().rstrip(";") + " RETURNING id"
+        cur = self._conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute(pg_sql, params)
+        if cur.description and pg_sql.strip().upper().startswith("INSERT "):
+            row = cur.fetchone()
+            cur.lastrowid = row["id"] if row else None
+        return cur
+
+    def commit(self):
+        self._conn.commit()
+
+    def close(self):
+        self._conn.close()
 
 VALID_STATUSES = {"todo", "in_progress", "completed"}
 VALID_PRIORITIES = {"high", "medium", "low"}
