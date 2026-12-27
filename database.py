@@ -57,8 +57,12 @@ VALID_PRIORITIES = {"high", "medium", "low"}
 VALID_ACTION_TYPES = {"create_task", "update_task", "complete_task", "delete_task", "create_event"}
 
 
-def get_db_connection(database_path: str) -> sqlite3.Connection:
-    """Open a connection to the SQLite database with row access by column name."""
+def get_db_connection(database_path: str):
+    """Open a PostgreSQL (if DATABASE_URL is set) or SQLite connection."""
+    db_url = os.environ.get("DATABASE_URL", "").strip()
+    if db_url and psycopg2 is not None:
+        return _PgConnWrapper(psycopg2.connect(db_url))
+    Path(database_path).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(database_path)
     conn.row_factory = sqlite3.Row
     return conn
