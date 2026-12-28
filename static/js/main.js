@@ -55,7 +55,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 const tCount = tR.ok ? ((await tR.json()).tasks || []).filter((t) => t.deadline === todayStr && t.status !== "completed").length : 0;
                 msg = `${greet}! Today: ${eCount} event(s) and ${tCount} deadline(s).`;
             } catch {}
-            new Notification("DayPilot AI", { body: msg });
+            if (Notification.permission === "granted") {
+                new Notification("DayPilot AI", { body: msg });
+            }
+            const toast = document.createElement("div");
+            toast.style.cssText = "position:fixed;bottom:20px;right:20px;z-index:4000;background:#131929;color:#f8fafc;border:1px solid rgba(139,92,246,0.45);border-left:4px solid #8b5cf6;border-radius:12px;padding:12px 16px;box-shadow:0 12px 30px rgba(0,0,0,0.35);font-size:13px;max-width:320px;";
+            toast.innerHTML = `<strong style="color:#c4b5fd;">✦ DayPilot AI</strong><div style="margin-top:3px;">${msg}</div>`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 6000);
         };
         notifyUser();
     }
