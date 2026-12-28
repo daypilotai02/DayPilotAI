@@ -879,10 +879,6 @@ def login():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
-        otp_input = request.form.get("otp", "").strip()
-        pending = session.get("pending_otp") or {}
-        if not otp_input or otp_input != pending.get("otp") or email != pending.get("email") or time.time() > pending.get("expires_at", 0):
-            return render_template("register.html", error="Invalid or expired email OTP."), 400
         user = get_user_by_email(Config.DATABASE_PATH, email)
         if not user or not check_password_hash(user["password_hash"], password):
             return render_template("login.html", error="Invalid email or password."), 401
